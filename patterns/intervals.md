@@ -24,9 +24,15 @@ def merge(intervals: list[list[int]]) -> list[list[int]]:
 | Problem | Difficulty | Solved Alone? | Key Insight |
 |---------|------------|---------------|-------------|
 | [56. Merge Intervals](https://leetcode.com/problems/merge-intervals/) | Medium | No | Sort intervals by start time, then merge in one pass whenever `current.start <= prev.end` by updating `prev.end = max(prev.end, current.end)`. |
+| [57. Insert Interval](https://leetcode.com/problems/insert-interval/) | Medium | No (Watched Solution) | Leverage the pre-sorted order for a single `O(n)` pass: append left non-overlapping intervals directly, expand `newInterval` like a snowball during overlaps (`min` start, `max` end), and insert `newInterval` + remaining slice as soon as the first right-side interval is reached. |
 
 ## Mistakes I Made
 
 ### 56. Merge Intervals
 - Confused `O(n log n)` sorting complexity with `O(n)` or `O(log n)` during time complexity analysis.
 - Thought we needed to compare two start values after sorting — once sorted by start, `prev.start <= current.start` is already guaranteed; we only compare `current.start <= prev.end` and take `max(prev.end, current.end)`.
+
+- **57. Insert Interval:**
+  - Misread `0 <= intervals.length` constraint initially as non-empty; `intervals` can be empty (`[]`), in which case `[newInterval]` must be returned.
+  - Tried checking overlap directly with `start <= newStart <= end`, which misses partial left overlaps (`[1, 4]` vs `[3, 5]`) and touching endpoints; checking non-overlapping conditions (`end < newStart` and `newEnd < start`) cleanly catches all overlap cases in the `else` branch.
+  - Attempted to append merged intervals inside the overlap branch before checking subsequent intervals, instead of accumulating `newInterval` until a strictly greater interval is encountered.
