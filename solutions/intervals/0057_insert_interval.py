@@ -3,6 +3,13 @@ from typing import List
 
 class Solution:
     def insert(self, intervals: List[List[int]], newInterval: List[int]) -> List[List[int]]:
+        """
+        Time:  O(n) - one pass; relies on `intervals` already being sorted.
+        Space: O(n) for the output list.
+        Edge cases: empty `intervals` -> [newInterval];
+                    newInterval before or after every interval;
+                    touching endpoints ([3, 5] + [5, 7]) count as overlap.
+        """
         res = []
         for i in range(len(intervals)):
             if newInterval[1] < intervals[i][0]:

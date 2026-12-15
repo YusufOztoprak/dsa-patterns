@@ -26,6 +26,30 @@ def merge(intervals: list[list[int]]) -> list[list[int]]:
 | [56. Merge Intervals](https://leetcode.com/problems/merge-intervals/) | Medium | No | Sort intervals by start time, then merge in one pass whenever `current.start <= prev.end` by updating `prev.end = max(prev.end, current.end)`. |
 | [57. Insert Interval](https://leetcode.com/problems/insert-interval/) | Medium | No (Watched Solution) | Leverage the pre-sorted order for a single `O(n)` pass: append left non-overlapping intervals directly, expand `newInterval` like a snowball during overlaps (`min` start, `max` end), and insert `newInterval` + remaining slice as soon as the first right-side interval is reached. |
 
+## Dry Runs
+
+### 56. Merge Intervals
+```
+input (sorted): [1,3] [2,6] [8,10] [15,18]
+-------------------------------------------------
+start           merged = [[1,3]]
+[2,6]   2 <= 3  overlap -> end = max(3,6)   merged = [[1,6]]
+[8,10]  8 > 6   new block                   merged = [[1,6],[8,10]]
+[15,18] 15 > 10 new block                   merged = [[1,6],[8,10],[15,18]]
+```
+
+### 57. Insert Interval
+```
+intervals: [1,2] [3,5] [6,7] [8,10] [12,16]    newInterval: [4,8]
+-----------------------------------------------------------------
+[1,2]    2 < 4    left side   -> append       res = [[1,2]]
+[3,5]    overlap  -> snowball                 new = [3,8]
+[6,7]    overlap  -> snowball                 new = [3,8]
+[8,10]   overlap (8 is not < 8, touching)     new = [3,10]
+[12,16]  10 < 12  right side  -> return res + [new] + rest
+                                              = [[1,2],[3,10],[12,16]]
+```
+
 ## Mistakes I Made
 
 ### 56. Merge Intervals
