@@ -43,6 +43,7 @@ def erase_overlap_intervals(intervals: list[list[int]]) -> int:
 | [56. Merge Intervals](https://leetcode.com/problems/merge-intervals/) | Medium | No | Sort intervals by start time, then merge in one pass whenever `current.start <= prev.end` by updating `prev.end = max(prev.end, current.end)`. |
 | [57. Insert Interval](https://leetcode.com/problems/insert-interval/) | Medium | No (Watched Solution) | Leverage the pre-sorted order for a single `O(n)` pass: append left non-overlapping intervals directly, expand `newInterval` like a snowball during overlaps (`min` start, `max` end), and insert `newInterval` + remaining slice as soon as the first right-side interval is reached. |
 | [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) | Medium | No (Watched Solution) | Greedy approach: sort by start time; if `start >= prevEnd` (touching endpoints do not overlap here), update `prevEnd = end`. On overlap, increment removal count and greedily keep the interval that ends earlier (`prevEnd = min(end, prevEnd)`) to minimize future conflicts. |
+| [452. Minimum Number of Arrows to Burst Balloons](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/) | Medium | Yes | Dual of 435: sort by start coordinate and start with 1 arrow. Touching endpoints (`start <= prevEnd`) can be burst by the same arrow, so shrink the valid shooting window via `prevEnd = min(end, prevEnd)` on overlap; increment `arrows` only when `start > prevEnd`. |
 
 ## Dry Runs
 
@@ -79,6 +80,17 @@ start                                        prevEnd = 2, res = 0
                                              answer = 1
 ```
 
+### 452. Minimum Number of Arrows to Burst Balloons
+```
+input (sorted): [1,6] [2,8] [7,12] [10,16]
+-----------------------------------------------------------------
+start                                        prevEnd = 6, arrows = 1
+[2,8]    2 <= 6   same arrow -> shrink       prevEnd = min(8,6) = 6
+[7,12]   7 > 6    new arrow                  prevEnd = 12, arrows = 2
+[10,16]  10 <= 12 same arrow -> shrink       prevEnd = min(16,12) = 12
+                                             answer = 2
+```
+
 ## Mistakes I Made
 
 ### 56. Merge Intervals
@@ -93,3 +105,6 @@ start                                        prevEnd = 2, res = 0
 - **435. Non-overlapping Intervals:**
   - Reported time complexity as `O(n)` instead of `O(n log n)` — forgot that `intervals.sort()` dominates the single `O(n)` pass.
   - Note on endpoint rule: Unlike 56 & 57 where `[1, 4]` and `[4, 5]` merge, in 435 touching endpoints (`start == prevEnd`) are explicitly considered non-overlapping.
+
+- **452. Minimum Number of Arrows to Burst Balloons:**
+  - Initially iterated over the full `points` list instead of `points[1:]` after initializing `prevEnd = points[0][1]`; harmless here because `start <= prevEnd` was a no-op on the first element, but slicing `points[1:]` keeps loop invariants clean.
