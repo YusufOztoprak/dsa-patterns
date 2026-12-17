@@ -44,6 +44,7 @@ def erase_overlap_intervals(intervals: list[list[int]]) -> int:
 | [57. Insert Interval](https://leetcode.com/problems/insert-interval/) | Medium | No (Watched Solution) | Leverage the pre-sorted order for a single `O(n)` pass: append left non-overlapping intervals directly, expand `newInterval` like a snowball during overlaps (`min` start, `max` end), and insert `newInterval` + remaining slice as soon as the first right-side interval is reached. |
 | [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) | Medium | No (Watched Solution) | Greedy approach: sort by start time; if `start >= prevEnd` (touching endpoints do not overlap here), update `prevEnd = end`. On overlap, increment removal count and greedily keep the interval that ends earlier (`prevEnd = min(end, prevEnd)`) to minimize future conflicts. |
 | [452. Minimum Number of Arrows to Burst Balloons](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/) | Medium | Yes | Dual of 435: sort by start coordinate and start with 1 arrow. Touching endpoints (`start <= prevEnd`) can be burst by the same arrow, so shrink the valid shooting window via `prevEnd = min(end, prevEnd)` on overlap; increment `arrows` only when `start > prevEnd`. |
+| [1288. Remove Covered Intervals](https://leetcode.com/problems/remove-covered-intervals/) | Medium | Yes (Guided) | Sort by `start` ascending and `end` descending (`key=lambda x: (x[0], -x[1])`) so larger intervals come first on ties. Track the last non-covered interval; if `start >= prevStart and end <= prevEnd`, increment removed count, otherwise update reference interval. Return `len(intervals) - out`. |
 
 ## Dry Runs
 
@@ -91,6 +92,17 @@ start                                        prevEnd = 6, arrows = 1
                                              answer = 2
 ```
 
+### 1288. Remove Covered Intervals
+```
+input (sorted by start asc, end desc): [1,4] [1,2] [3,4] [3,6]
+-----------------------------------------------------------------
+start                                        ref = [1,4], out = 0
+[1,2]   1 >= 1 and 2 <= 4  covered           out = 1
+[3,4]   3 >= 1 and 4 <= 4  covered           out = 2
+[3,6]   6 > 4  not covered -> new reference  ref = [3,6]
+                                             answer = 4 - 2 = 2
+```
+
 ## Mistakes I Made
 
 ### 56. Merge Intervals
@@ -108,3 +120,9 @@ start                                        prevEnd = 6, arrows = 1
 
 - **452. Minimum Number of Arrows to Burst Balloons:**
   - Initially iterated over the full `points` list instead of `points[1:]` after initializing `prevEnd = points[0][1]`; harmless here because `start <= prevEnd` was a no-op on the first element, but slicing `points[1:]` keeps loop invariants clean.
+
+- **1288. Remove Covered Intervals:**
+  - Used standard `intervals.sort()` initially, which fails tie-breaking when two intervals share the same `start` (e.g., `[[1, 2], [1, 4]]`). Using `key=lambda x: (x[0], -x[1])` ensures the covering interval appears first.
+  - Initially checked `start < prevStart and end < prevEnd` instead of `start >= prevStart and end <= prevEnd` (missed ascending order direction and inclusive equality `<=`).
+  - Unconditionally updated `prevStart`/`prevEnd` (or used `min`/`max` merging), which either lost the covering interval or created an imaginary merged interval. Only update inside the `else` branch.
+  - Returned the removed count instead of `len(intervals) - out`.
